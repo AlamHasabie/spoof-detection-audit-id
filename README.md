@@ -75,9 +75,13 @@ Three confounds that invalidate results if missed, and one that invalidates them
 ```
 schema/      manifest and score JSON Schemas (the contract)
 protocol/    frozen clip lists, transform parameters, candidate token sets — versioned by tag
+  sources/   per-corpus lock files: pinned upstream commit and sha256 of every file fetched
 scores/      per-clip scores, one file per system × condition
-scripts/     resample and channel pipeline, scoring, metric computation
+scripts/     fetch, load, transform and export pipeline (see scripts/README.md); scoring; metrics
 docs/        protocol notes
+
+corpora/     downloaded corpora — local only, gitignored
+work/        intermediate records and transformed audio — local only, gitignored
 ```
 
 ## Licences

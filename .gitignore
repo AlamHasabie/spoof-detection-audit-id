@@ -1,0 +1,47 @@
+# No audio is ever committed to this repository. Not corpus audio, not generated audio, not
+# excerpts. INDspeech bars republishing the corpus; SEA-Spoof bars redistribution. See NOTICE.
+# This list is a safeguard, not the policy — do not add an exception to it.
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.webm
+audio/
+data/audio/
+work/
+
+# Local corpus checkouts, which must not be mirrored here
+corpora/
+INDspeech*/
+data_indsp_*/
+SEA-Spoof/
+InaSpoof*/
+
+# Model weights and caches
+*.safetensors
+*.ckpt
+*.pt
+*.bin
+.cache/
+hf_cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment and credentials — API keys for TTS and detector services live here, never in git
+.env
+.env.*
+secrets.json
+
+# OS
+.DS_Store
+Thumbs.db
