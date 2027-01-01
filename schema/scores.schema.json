@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AlamHasabie/spoof-detection-audit-id/schema/scores.schema.json",
+  "title": "Per-clip score record",
+  "description": "One record per (clip, system, prompt) judgment, emitted as JSONL. Per-clip scores are published, not only aggregates: they are what lets a third party recompute any metric, or reconcile this audit against another, without re-running anything.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clip_id",
+    "system",
+    "system_version",
+    "run_date",
+    "protocol_version",
+    "outcome"
+  ],
+  "properties": {
+    "clip_id": {
+      "type": "string",
+      "description": "Joins to manifest.clip_id."
+    },
+    "system": {
+      "type": "string",
+      "description": "Detector or model identifier.",
+      "examples": ["qwen2-audio-7b-instruct", "qwen-audio-chat", "seallms-audio-7b", "wav2vec2-aasist"]
+    },
+    "system_version": {
+      "type": "string",
+      "description": "Exact checkpoint revision or API version. Required: systems change under stable names."
+    },
+    "layer": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7,
+      "description": "Defense layer, 1 to 7, as listed in README. Phase 1 covers 3 with 6 as reference."
+    },
+    "availability": {
+      "enum": ["open_weight", "proprietary", "free_web", "human"],
+      "description": "Marked explicitly on every row, following Speech DF Arena's convention."
+    },
+    "run_date": { "type": "string", "format": "date" },
+    "protocol_version": {
+      "type": "string",
+      "pattern": "^protocol-v[0-9]+\\.[0-9]+$"
+    },
+    "prompt_id": {
+      "type": "string",
+      "description": "Which prompt variant produced this judgment. Required for any text-answering system, so across-prompt spread is computable."
+    },
+    "task": {
+      "enum": ["single", "2afc"],
+      "default": "single",
+      "description": "single: one clip, is-it-synthetic. 2afc: two clips, which-is-synthetic."
+    },
+    "outcome": {
+      "enum": ["spoof", "bona_fide", "refusal"],
+      "description": "The system's decision. refusal is a first-class outcome, not a missing value: it is reported both scored as an error and excluded with coverage stated."
+    },
+    "raw_response": {
+      "type": "string",
+      "description": "Verbatim model output, before parsing. Kept so a parsing decision can be revisited without re-running."
+    },
+    "p_spoof": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Derived score: summed candidate mass for the spoof class, normalised over both classes. Null for systems emitting no usable score."
+    },
+    "captured_mass": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Fraction of the next-token distribution covered by the candidate sets. Low coverage means the model wanted to answer something else and p_spoof is noise formatted as a probability. Below the minimum captured_mass fixed by the protocol version (see PROTOCOL.md, 'Deriving a score from an audio LLM'), treat it as a failed measurement."
+    },
+    "candidate_set_hash": {
+      "type": "string",
+      "description": "Hash of the resolved candidate token IDs, which are tokenizer-specific. Makes the scoring reproducible across tokenizer versions."
+    },
+    "verbalized_confidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Confidence the system stated in words, where it did. Recorded separately from p_spoof, since stated confidence and token probability are different quantities."
+    },
+    "pair_id": {
+      "type": "string",
+      "description": "For task=2afc, joins to manifest.pair_id."
+    },
+    "pair_order": {
+      "enum": ["AB", "BA"],
+      "description": "Presentation order. Every pair is run in both orders and averaged, because systems have position preferences."
+    },
+    "pair_correct": {
+      "type": ["boolean", "null"],
+      "description": "For task=2afc. Chance is 0.50 by construction; d-prime is derived from proportion correct."
+    },
+    "latency_ms": { "type": ["number", "null"] },
+    "error": {
+      "type": ["string", "null"],
+      "description": "Transport or tooling failure, distinct from a refusal. A refusal is a judgment; an error is a missing judgment and must not be scored as one."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "task": { "const": "2afc" } }, "required": ["task"] },
+      "then": { "required": ["pair_id", "pair_order"] }
+    },
+    {
+      "if": { "properties": { "p_spoof": { "type": "number" } }, "required": ["p_spoof"] },
+      "then": { "required": ["captured_mass", "candidate_set_hash"] }
+    }
+  ]
+}

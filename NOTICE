@@ -1,0 +1,70 @@
+spoof-detection-audit-id
+========================
+
+LICENCE SPLIT
+-------------
+
+The MIT licence in LICENSE covers the CODE in this repository: everything under scripts/ and any
+tooling. It does NOT cover the data artifacts.
+
+  scripts/, tooling, analysis code .... MIT (LICENSE)
+  protocol/, schema/, scores/ ......... CC BY-NC-SA 4.0 (see below)
+  audio ............................... not distributed, ever
+
+Protocol files, manifests and per-clip scores are derived from corpora licensed CC BY-NC-SA 4.0.
+ShareAlike propagates to derivative works, so these artifacts are released under the same licence
+rather than MIT. Attribution below is required when reusing them.
+
+This is the project's own reading of the terms, not legal advice. If anything here is ever used
+commercially, or by a commercial partner, the terms need checking first: both INDspeech and
+SEA-Spoof restrict commercial use, and SEA-Spoof's terms name evaluation explicitly.
+
+NO AUDIO IS DISTRIBUTED
+-----------------------
+
+Not corpus audio, not generated audio, not excerpts. The INDspeech terms state: "you are not allowed
+to create a copy of this dataset and share it publicly in your own repository without our
+permission." SEA-Spoof prohibits redistribution and sharing with unapproved users.
+
+One policy satisfies both, and needs no per-corpus exception: publish the manifest, publish the
+scores, publish the code. The evaluation set is reproducible by reconstruction for anyone who obtains
+corpus access themselves.
+
+SOURCE CORPORA AND ATTRIBUTION
+------------------------------
+
+INDspeech (CC BY-NC-SA 4.0) - Sakriani Sakti et al.
+  https://github.com/s-sakti
+  Developed by TELKOMRisTI (R&D Division, PT Telekomunikasi Indonesia) with Advanced
+  Telecommunication Research Institute International (ATR) Japan and Bandung Institute of
+  Technology (ITB), under the APT and A-STAR projects.
+  Corpora used: data_indsp_teldialog_svcsr, data_indsp_digit_cdsr, data_indsp_news_lvcsr,
+  data_indsp_news_tts.
+  Citation required - see README.md for the BibTeX entries.
+
+EveryVoice INDspeech Indonesian (CC BY-NC-SA 4.0)
+  davidguzmanr/EveryVoice-INDspeech-Indonesian on Hugging Face.
+  FastSpeech2 with HiFi-GAN, trained on data_indsp_news_tts. Carries the licence set by the
+  INDspeech authors.
+
+SEA-Spoof - gated, non-commercial, no redistribution
+  Jack-ppkdczgx/SEA-Spoof on Hugging Face (DOI 10.57967/hf/9195).
+  Access requires author approval. Commercial use, including model training, evaluation and
+  deployment, is barred. Audio from this corpus is scored locally only, never uploaded to a
+  third-party service, which the terms would not permit.
+
+InaSpoof-v1 - availability under enquiry
+  Mawalim, Arief and Lestari, APSIPA Transactions on Signal and Information Processing, 2025,
+  vol. 14, e203. Release status and licence of the dataset itself are not stated in the paper.
+
+PERMISSIONS
+-----------
+
+Speakers in the source corpora consented to speech-recognition research between 2004 and 2008, not
+to voice synthesis. Cloning any corpus speaker is out of scope until permission is granted by the
+rights holder and recorded in docs/permissions.md.
+
+Until then: preset voices only, generated from transcripts. No reference audio of a real speaker is
+submitted to any generator.
+
+No public figure is cloned under any circumstances.

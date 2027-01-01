@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AlamHasabie/spoof-detection-audit-id/schema/manifest.schema.json",
+  "title": "Evaluation clip manifest record",
+  "description": "One record per scored clip, emitted as JSONL. Published even when the audio is not, so the evaluation set is reproducible by reconstruction from the manifest alone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clip_id",
+    "label",
+    "channel",
+    "duration_s",
+    "sample_rate_hz",
+    "sha256",
+    "pipeline_version"
+  ],
+  "properties": {
+    "clip_id": {
+      "type": "string",
+      "description": "Stable identifier, unique within a protocol version."
+    },
+    "label": {
+      "enum": ["bona_fide", "spoof"],
+      "description": "Ground truth class."
+    },
+    "corpus": {
+      "type": "string",
+      "description": "Source corpus for bona fide audio, or the corpus supplying the transcript for spoofed audio.",
+      "examples": [
+        "indsp_teldialog_svcsr",
+        "indsp_digit_cdsr",
+        "indsp_news_lvcsr",
+        "indsp_news_tts"
+      ]
+    },
+    "source_clip_id": {
+      "type": "string",
+      "description": "Original filename in the source corpus, e.g. FHJ_U097.wav. Required for bona fide; lets a third party rebuild this clip.",
+      "examples": ["FHJ_U097.wav", "Ind001_F_B_C_news_0065.wav"]
+    },
+    "speaker_id": { "type": "string" },
+    "gender": { "enum": ["F", "M", "unknown"] },
+    "accent": {
+      "enum": ["B", "J", "S", "U", "unknown"],
+      "description": "INDspeech accent label: Batak, Javanese, Sundanese, Umum (standard Indonesian)."
+    },
+    "content_stratum": {
+      "enum": ["dialogue", "digits", "news"],
+      "description": "Reported separately, never averaged across."
+    },
+    "transcript_id": { "type": "string" },
+    "text": {
+      "type": "string",
+      "description": "The spoken text. For spoofed audio this is the prompt given to the generator."
+    },
+    "generator": {
+      "type": "string",
+      "description": "Generator family for spoofed audio. Required when label is spoof.",
+      "examples": ["elevenlabs", "minimax", "gpt-4o-mini-tts", "fish-openaudio", "vits-mms", "xtts-v2", "f5-tts", "everyvoice-indspeech"]
+    },
+    "generator_version": {
+      "type": "string",
+      "description": "Exact model or API string. A product name is not a version. Required when label is spoof."
+    },
+    "generator_voice_id": {
+      "type": "string",
+      "description": "Preset voice identifier. Null only where the generator exposes no voice selection."
+    },
+    "generator_release_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Public release date of this generator version, for the vintage axis."
+    },
+    "is_cloned": {
+      "type": "boolean",
+      "default": false,
+      "description": "True only where reference audio of a real speaker was used. Requires recorded permission; see docs/permissions.md."
+    },
+    "cloned_speaker_id": {
+      "type": "string",
+      "description": "The speaker whose voice was cloned. Present only when is_cloned is true."
+    },
+    "access_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When the generator was queried. Required when label is spoof."
+    },
+    "channel": {
+      "enum": ["clean", "opus_hi", "opus_lo", "g711"],
+      "description": "Delivery condition. Definitions in PROTOCOL.md."
+    },
+    "channel_params": {
+      "type": "object",
+      "description": "Exact transform parameters, e.g. {\"bitrate_kbps\": 16}. Empty for clean.",
+      "additionalProperties": true
+    },
+    "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+    "sample_rate_hz": {
+      "const": 16000,
+      "description": "All scored audio is 16 kHz mono after the single shared resample. A record with any other value is a pipeline bug."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Of the final scored file, after all transforms."
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Of the pre-transform file, so a reconstruction can be verified at both stages."
+    },
+    "pipeline_version": {
+      "type": "string",
+      "description": "Version of the resample and channel code that produced this file."
+    },
+    "protocol_version": {
+      "type": "string",
+      "pattern": "^protocol-v[0-9]+\\.[0-9]+$"
+    },
+    "pair_id": {
+      "type": "string",
+      "description": "Links the two clips of a 2AFC pair. Both members share it and differ in label."
+    },
+    "pair_matched_on": {
+      "type": "array",
+      "items": { "enum": ["content", "speaker", "channel"] },
+      "description": "Which dimensions this pair actually controls. Cross-speaker pairs omit 'speaker' and must be reported as a distinct condition, not as matched."
+    },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "label": { "const": "spoof" } }, "required": ["label"] },
+      "then": { "required": ["generator", "generator_version", "access_date"] }
+    },
+    {
+      "if": { "properties": { "label": { "const": "bona_fide" } }, "required": ["label"] },
+      "then": { "required": ["corpus", "source_clip_id"] }
+    },
+    {
+      "if": { "properties": { "is_cloned": { "const": true } }, "required": ["is_cloned"] },
+      "then": { "required": ["cloned_speaker_id"] }
+    }
+  ]
+}
