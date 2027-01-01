@@ -41,6 +41,15 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--max-duration", type=float)
     p.add_argument("--limit", type=int, help="keep the first N after filtering")
 
+    p = sub.add_parser("generate", help="synthesize one spoofed clip per record, from its transcript")
+    p.add_argument("generator", help="generator name, e.g. everyvoice-indspeech")
+    p.add_argument("-i", "--in", dest="inp", type=Path, required=True,
+                   help="bona fide IR whose transcripts drive generation")
+    p.add_argument("-o", "--out", type=Path, required=True)
+    p.add_argument("--voice", help="voice id (default: the generator's first voice)")
+    p.add_argument("--audio-dir", type=Path, default=Path("work/generated"),
+                   help="where generated audio goes, relative to --root (default: work/generated)")
+
     p = sub.add_parser("transform", help="apply one op to every clip in an IR file")
     p.add_argument("-i", "--in", dest="inp", type=Path, required=True)
     p.add_argument("-o", "--out", type=Path, required=True)
@@ -91,6 +100,15 @@ def main(argv: list[str] | None = None) -> None:
         if a.limit is not None:
             recs = recs[: a.limit]
         print(f"kept {write_jsonl(a.out, recs)} records in {a.out}")
+
+    elif a.cmd == "generate":
+        from . import generation
+
+        gen = generation.get(a.generator)
+        voice = a.voice or gen.voices()[0]
+        recs = generation.generate(read_jsonl(a.inp), gen, voice, data_root=root,
+                                   out_dir=root / a.audio_dir)
+        print(f"wrote {write_jsonl(a.out, recs)} records to {a.out}")
 
     elif a.cmd == "transform":
         params = {k: v for k, v in vars(a).items()

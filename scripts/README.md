@@ -77,6 +77,49 @@ Export needs committed code, so the manifest's `pipeline_version` names a real c
 .venv\Scripts\python -m spoofaudit export -i work/ir/mos.opus_lo.jsonl -o protocol/manifests/mos.opus_lo.jsonl --protocol-version protocol-v0.1
 ```
 
+## Generation
+
+`generate` turns the transcripts of a bona fide IR file into spoofed clips, written at the
+generator's native rate under `work/generated/`. Run the shared resample on them afterwards,
+exactly as for bona fide audio.
+
+Generators live in `spoofaudit/generation/`:
+
+| Class | Given | Status |
+|---|---|---|
+| `PresetVoiceGenerator` | text + a voice the system already has (a preset, or a model's single trained speaker) | phase 1 |
+| `ReferenceVoiceGenerator` | text + reference audio of a real speaker (zero-shot cloning, fine-tuning) | not implemented: needs recorded permission |
+
+Each record gets `generator`, the exact `generator_version` (model revision and library versions),
+`generator_voice_id` and `access_date`. `extra` notes the source clip it pairs with, which
+dimensions the pair controls, the text the model actually received, and whether the sentence was
+in the model's own training data.
+
+Each generator runs in its own environment, because their dependencies conflict.
+
+### everyvoice-indspeech
+
+The news_tts speaker's voice, so its clips are speaker-matched to news_tts. Trained on the
+120-minute list; the 40 MOS sentences were held out. Needs Python 3.10–3.12, torch 2.7.1 and
+everyvoice below 0.5 (0.5 mis-converts the checkpoints). First run downloads about 1.2 GB of
+checkpoints from Hugging Face, pinned to one revision.
+
+```powershell
+uv venv --python 3.12 .venv-everyvoice
+```
+
+```powershell
+uv pip install --python .venv-everyvoice torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+```
+
+```powershell
+uv pip install --python .venv-everyvoice -e "scripts[everyvoice]"
+```
+
+```powershell
+.venv-everyvoice\Scripts\python -m spoofaudit generate everyvoice-indspeech -i work/ir/news_tts.mos.jsonl -o work/ir/mos.everyvoice.jsonl
+```
+
 ## Transforms
 
 | Op | Args | What it does |

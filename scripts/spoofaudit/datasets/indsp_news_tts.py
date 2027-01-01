@@ -21,7 +21,7 @@ SOURCE = GitHubSource(
     include=("README.md", "LICENSE_CC-BY-NC-SA-4.0.txt", "speech/*.zip", "text/*", "lst/*"),
 )
 
-UTT_ID = re.compile(r"SPK\d+_[FM]_\d{4}")
+UTT_ID = re.compile(r"SPK\d+_[FM]_\d{4}[A-Z]?")  # e.g. SPK00_F_1158A
 
 
 class IndspNewsTts(Dataset):
